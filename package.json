@@ -28,6 +28,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "opensheetmusicdisplay": "2.3.0"
+    "opensheetmusicdisplay": "3.0.0"
   }
 }
