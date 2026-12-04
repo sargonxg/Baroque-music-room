@@ -21,6 +21,7 @@
     "test": "node scripts/import-curated-check.mjs && node --test tests/authored-score.test.mjs tests/readme-claims.test.mjs && node tests/catalog.test.mjs && node tests/audio.test.mjs && node tests/notation.test.mjs && npm run test:security",
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/dev.mjs --dist",
+    "smoke": "node scripts/smoke.mjs",
     "data:notation": "python scripts/notation/metadata.py",
     "test:security": "npm run build && node tests/security.test.mjs"
   },
