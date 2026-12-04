@@ -3,10 +3,22 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "A source-linked European Baroque atlas and browser listening study.",
+  "description": "A source-linked atlas of Baroque composers with local keyboard listening studies and score following.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sargonxg/Baroque-music-room.git"
+  },
+  "keywords": [
+    "baroque",
+    "music",
+    "musicology",
+    "web-audio",
+    "musicxml"
+  ],
+  "homepage": "https://github.com/sargonxg/Baroque-music-room#readme",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/import-curated-check.mjs && node --test tests/authored-score.test.mjs && node tests/catalog.test.mjs && node tests/audio.test.mjs && node tests/notation.test.mjs && npm run test:security",
+    "test": "node scripts/import-curated-check.mjs && node --test tests/authored-score.test.mjs tests/readme-claims.test.mjs && node tests/catalog.test.mjs && node tests/audio.test.mjs && node tests/notation.test.mjs && npm run test:security",
     "dev": "node scripts/dev.mjs",
     "preview": "node scripts/dev.mjs --dist",
     "data:notation": "python scripts/notation/metadata.py",

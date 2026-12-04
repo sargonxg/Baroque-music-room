@@ -49,7 +49,22 @@ $('search').addEventListener('input',applyFilters);
 $('clear').addEventListener('click',()=>{for(const id of ['search','origin','tradition','period'])$(id).value='';applyFilters();});
 $('directory').addEventListener('click',e=>{const b=e.target.closest('[data-composer]');if(b)showComposer(b.dataset.composer);});
 $('markers').addEventListener('click',e=>{const b=e.target.closest('[data-composer]');if(b&&!b.classList.contains('dim'))showComposer(b.dataset.composer);});
-$('markers').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const b=e.target.closest('[data-composer]');if(b&&!b.classList.contains('dim')){e.preventDefault();showComposer(b.dataset.composer);}}});
+$('markers').addEventListener('keydown',e=>{
+ const marker=e.target.closest('[data-composer]');
+ if(!marker||marker.classList.contains('dim'))return;
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();showComposer(marker.dataset.composer);return;}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ const active=[...$('markers').querySelectorAll('.map-marker:not(.dim)')];
+ const index=active.indexOf(marker);
+ if(index<0)return;
+ e.preventDefault();
+ if(e.key==='Home')active[0]?.focus();
+ else if(e.key==='End')active.at(-1)?.focus();
+ else{
+  const step=(e.key==='ArrowLeft'||e.key==='ArrowUp')?-1:1;
+  active[(index+step+active.length)%active.length]?.focus();
+ }
+});
 $('random').addEventListener('click',()=>{if(!filtered.length)return;const other=filtered.filter(c=>c.id!==selected),pool=other.length?other:filtered;const random=new Uint32Array(1);crypto.getRandomValues(random);showComposer(pool[random[0]%pool.length].id);});
 $('composer').addEventListener('click',e=>{const b=e.target.closest('[data-study]');if(b){selectStudy(b.dataset.study);$('study').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}});
 $('map-help').addEventListener('click',()=>$('map-dialog').showModal());$('close-map').addEventListener('click',()=>$('map-dialog').close());$('map-dialog').addEventListener('click',e=>{if(e.target===$('map-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
