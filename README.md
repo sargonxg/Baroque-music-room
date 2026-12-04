@@ -1,5 +1,7 @@
 # Baroque · A listening atlas
 
+[![CI](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml/badge.svg)](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml)
+
 A quiet listening desk for Baroque keyboard study: explore **102 composers** on a
 historical European map, then follow a complete score while you listen.
 
