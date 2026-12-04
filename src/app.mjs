@@ -33,8 +33,9 @@ function renderMap(){
 }
 function renderDirectory(){
  $('result-count').textContent=`${filtered.length} composer${filtered.length===1?'':'s'}`;
- $('directory').innerHTML=filtered.length?filtered.map((c,i)=>`<button class="composer-name" data-composer="${esc(c.id)}" aria-pressed="${c.id===selected}"><small>${String(i+1).padStart(2,'0')}</small><span>${esc(c.name)}</span></button>`).join(''):'<p class="map-note">No composers match these filters. Try a name, city or a wider period.</p>';
+ $('directory').innerHTML=filtered.length?filtered.map((c,i)=>`<button class="composer-name" data-composer="${esc(c.id)}" aria-pressed="${c.id===selected}"><small>${String(i+1).padStart(2,'0')}</small><span>${esc(c.name)}</span></button>`).join(''):'<div class="directory-empty" role="status"><p>No composers match these filters. Try a name, city or a wider period.</p><button type="button" class="text-button" data-clear-filters>Clear filters</button></div>';
 }
+function setAudioStatus(message,{error=false}={}){$('audio-status').textContent=message;$('audio-status').classList.toggle('is-error',error);$('audio-status').setAttribute('aria-live',error?'assertive':'polite');}
 function showComposer(id,{updateURL=true}={}){
  if(!byId.has(id))return;selected=id;const c=byId.get(id),entry=byWorks.get(id),works=entry?.works||[];
  const portrait=DATA.portraits.portraits.find(p=>p.id===id),biography=DATA.biographies?.[id];
@@ -47,7 +48,7 @@ function applyFilters(){filtered=filterComposers(composers,{query:$('search').va
 for(const id of ['origin','tradition','period'])$(id).addEventListener('change',applyFilters);
 $('search').addEventListener('input',applyFilters);
 $('clear').addEventListener('click',()=>{for(const id of ['search','origin','tradition','period'])$(id).value='';applyFilters();});
-$('directory').addEventListener('click',e=>{const b=e.target.closest('[data-composer]');if(b)showComposer(b.dataset.composer);});
+$('directory').addEventListener('click',e=>{if(e.target.closest('[data-clear-filters]')){$('clear').click();return;}const b=e.target.closest('[data-composer]');if(b)showComposer(b.dataset.composer);});
 $('markers').addEventListener('click',e=>{const b=e.target.closest('[data-composer]');if(b&&!b.classList.contains('dim'))showComposer(b.dataset.composer);});
 $('markers').addEventListener('keydown',e=>{
  const marker=e.target.closest('[data-composer]');
@@ -67,7 +68,11 @@ $('markers').addEventListener('keydown',e=>{
 });
 $('random').addEventListener('click',()=>{if(!filtered.length)return;const other=filtered.filter(c=>c.id!==selected),pool=other.length?other:filtered;const random=new Uint32Array(1);crypto.getRandomValues(random);showComposer(pool[random[0]%pool.length].id);});
 $('composer').addEventListener('click',e=>{const b=e.target.closest('[data-study]');if(b){selectStudy(b.dataset.study);$('study').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}});
-$('map-help').addEventListener('click',()=>$('map-dialog').showModal());$('close-map').addEventListener('click',()=>$('map-dialog').close());$('map-dialog').addEventListener('click',e=>{if(e.target===$('map-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
+let mapInvoker=null;
+$('map-help').addEventListener('click',()=>{mapInvoker=document.activeElement;$('map-dialog').showModal();$('close-map').focus();});
+$('close-map').addEventListener('click',()=>$('map-dialog').close());
+$('map-dialog').addEventListener('close',()=>{(mapInvoker||$('map-help')).focus({preventScroll:true});mapInvoker=null;});
+$('map-dialog').addEventListener('click',e=>{if(e.target===$('map-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 function sourceMetadata(){return DATA.notationMetadata?.records?.[currentId]||{};}
 function renderScoreAt(position,{force=false}={}){
  if(curatedById.has(currentId)){authoredScore?.follow(position,transport.enabled,{scroll:transport.playing&&$('score-follow').checked});return;}
@@ -102,22 +107,27 @@ async function setupStudy(study,id,signal){
  $('edition-note').textContent=right?right.attribution:'Source: Mutopia Project.';$('score-link').href=safeURL(right?.currentScoreSource||m?.source||'https://www.mutopiaproject.org/');$('midi-link').href=`assets/music/${id}.mid`;
  const query=special?'Johann Sebastian Bach Partita No. 1 BWV 825 Praeludium':`${m?.composerName||''} ${m?.collection==='Selected miniature'?'':m?.collection||''} ${m?.title||id}`;
  $('recording-link').href='https://www.youtube.com/results?search_query='+encodeURIComponent(query);
- $('audio-status').textContent='Local keyboard approximation. Press Listen to start. No recording is streamed.';
+ setAudioStatus('Local keyboard approximation. Press Listen to start. No recording is streamed.');
  for(const key of ['score-prev','score-next','score-window']){const el=$(key);(key==='score-window'?el.closest('label'):el).hidden=Boolean(authored);}
  $('edition-preview').hidden=Boolean(authored);
  if(authored){
   $('study-description').textContent=authored.note+(['independent-voices','actual-voice'].includes(authored.voiceKind)?' Colors identify the independent voices defined in the source.':' Colors identify source parts or staves; these are not necessarily independent contrapuntal voices.');
   $('notation-note').textContent='Complete source-derived study score, engraved from MusicXML. Colors and playback share the same note and voice identifiers. Select a note to seek.';
   $('edition-note').textContent=authored.attribution+' · '+authored.license+' · Adapted study edition from the credited Mutopia source.';$('score-link').href=safeURL(authored.source);$('midi-link').href=authored.midi||authored.noteData.replace(/\.json$/,'.mid');
-  $('score-page').textContent='Complete score';$('source-score').replaceChildren();$('score').textContent='Opening the complete score…';authoredScore=new AuthoredScore($('score'));
+  $('score-page').textContent='Complete score';$('source-score').replaceChildren();$('score').dataset.state='loading';$('score').innerHTML='<p class="score-context" role="status">Opening the complete score…</p>';authoredScore=new AuthoredScore($('score'));
  }
  rollStart=0;renderRoll();renderScoreAt(0,{force:true});frame(0);
- if(authored){await authoredScore.load(authored,currentStudy,{signal});if(!signal?.aborted){authoredScore.follow(0,transport.enabled);$('audio-status').textContent='Complete local selection. Press Listen to start.';}}
+ if(authored){await authoredScore.load(authored,currentStudy,{signal});if(!signal?.aborted){authoredScore.follow(0,transport.enabled);setAudioStatus('Complete local selection. Press Listen to start.');}}
+}
+function showStudyError(message){
+ setAudioStatus(message,{error:true});
+ $('score').dataset.state='error';
+ $('score').innerHTML=`<p class="score-context" role="alert">${esc(message)}</p><p class="score-context">Choose another selection, or run <code>npm run build</code> and open the built <code>dist/</code> copy.</p>`;
 }
 async function selectStudy(id){
  const epoch=++loadEpoch;studyAbort?.abort();studyAbort=new AbortController();const signal=studyAbort.signal;transport.pause();setPlaying(false);$('play').disabled=true;$('study').classList.add('is-loading');
  try{let study;if(id==='partita-study')study=DATA.study;else{if(!movementById.has(id))throw Error('Unknown study');const response=await fetch(curatedById.get(id)?.noteData||`assets/music/${id}.json`,{credentials:'omit',signal});if(!response.ok)throw Error('The study file could not be loaded. Run npm run build and serve dist/.');const text=await response.text();if(text.length>2_000_000)throw Error('Unexpected study size');study=JSON.parse(text);}if(epoch!==loadEpoch)return;await setupStudy(study,id,signal);}
- catch(error){if(epoch===loadEpoch){$('audio-status').textContent=error.message;$('movement').value=currentId;}}
+ catch(error){if(epoch!==loadEpoch||error?.name==='AbortError')return;$('movement').value=currentId;showStudyError(error.message||'The selected study could not be opened.');}
  finally{if(epoch===loadEpoch){$('play').disabled=false;$('study').classList.remove('is-loading');}}
 }
 function renderRoll(){
@@ -134,18 +144,18 @@ function frame(position){
  const x=22+(position-rollStart)/rollWidth*766;$('playhead')?.setAttribute('d',`M${x},7V181`);
  if(performance.now()-lastFrame>65||!transport.playing){for(const r of rollNotes){const active=transport.enabled[r.track]&&r.n[1]<=position&&r.n[1]+r.n[2]>position;r.element?.setAttribute('opacity',transport.enabled[r.track]?(active?'1':'.7'):'.12');r.element?.setAttribute('class',active?'now':'');}for(const r of scoreDots)r.dot.setAttribute('display',transport.enabled[r.track]&&r.start<=position&&r.end>position?'inline':'none');lastFrame=performance.now();}
 }
-$('play').addEventListener('click',async()=>{try{if(transport.playing){transport.pause();setPlaying(false);}else{await transport.play();setPlaying(transport.playing);if(transport.playing)$('audio-status').textContent='Playing a local synthesized keyboard; use the colored controls to isolate tracks.';}}catch(e){$('audio-status').textContent=e.message;setPlaying(false);}});
-$('restart').addEventListener('click',()=>transport.seek(0).catch(e=>$('audio-status').textContent=e.message));
-$('seek').addEventListener('input',()=>transport.seek($('seek').value).catch(e=>$('audio-status').textContent=e.message));
-$('speed').addEventListener('change',()=>transport.setRate(Number($('speed').value)).catch(e=>$('audio-status').textContent=e.message));
+$('play').addEventListener('click',async()=>{try{if(transport.playing){transport.pause();setPlaying(false);setAudioStatus('Paused.');}else{await transport.play();setPlaying(transport.playing);if(transport.playing)setAudioStatus('Playing a local synthesized keyboard; use the colored controls to isolate tracks.');}}catch(e){setAudioStatus(e.message,{error:true});setPlaying(false);}});
+$('restart').addEventListener('click',()=>transport.seek(0).catch(e=>setAudioStatus(e.message,{error:true})));
+$('seek').addEventListener('input',()=>transport.seek($('seek').value).catch(e=>setAudioStatus(e.message,{error:true})));
+$('speed').addEventListener('change',()=>transport.setRate(Number($('speed').value)).catch(e=>setAudioStatus(e.message,{error:true})));
 $('volume').addEventListener('input',()=>transport.setVolume(Number($('volume').value)));
 $('voices').addEventListener('click',e=>{const solo=e.target.closest('[data-solo]');if(solo){const index=Number(solo.dataset.solo);transport.setSolo(transport.soloTrack===index?null:index);syncVoiceButtons();renderRoll();return;}const b=e.target.closest('[data-track]');if(b){const index=Number(b.dataset.track);transport.setVoice(index,!transport.enabled[index]);b.setAttribute('aria-pressed',String(transport.enabled[index]));renderRoll();}else if(e.target.id==='all-voices'){transport.setSolo(null);for(const b of $('voices').querySelectorAll('[data-track]'))b.setAttribute('aria-pressed','true');renderRoll();}});
 function syncVoiceButtons(){for(const b of $('voices').querySelectorAll('[data-track]'))b.setAttribute('aria-pressed',String(transport.enabled[Number(b.dataset.track)]));for(const b of $('voices').querySelectorAll('[data-solo]'))b.setAttribute('aria-pressed',String(transport.soloTrack===Number(b.dataset.solo)));}
 $('movement').addEventListener('change',()=>selectStudy($('movement').value));$('bach-study').addEventListener('click',()=>selectStudy('partita-study'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&transport.playing){transport.pause();setPlaying(false);$('audio-status').textContent='Paused while the page is in the background.';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&transport.playing){transport.pause();setPlaying(false);setAudioStatus('Paused while the page is in the background.');}});
 $('score').addEventListener('click',e=>{const note=e.target.closest('[data-seek]');if(note)transport.seek(Number(note.dataset.seek)).catch(reportAudio);});
 $('score').addEventListener('keydown',e=>{const note=e.target.closest('[data-seek]');if(!note)return;if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();e.stopPropagation();moveScoreFocus($('score'),note,e.key==='Home'?'first':e.key==='End'?'last':e.key==='ArrowLeft'?-1:1);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();transport.seek(Number(note.dataset.seek)).catch(reportAudio);}});
-const reportAudio=error=>$('audio-status').textContent=error.message;
+const reportAudio=error=>setAudioStatus(error.message,{error:true});
 $('score-prev').addEventListener('click',()=>{if(curatedById.has(currentId))return;manualScoreStart=Math.max(0,scoreState.windowStart-(scoreState.windowEnd-scoreState.windowStart));$('score-follow').checked=false;renderScoreAt(transport.position,{force:true});});
 $('score-next').addEventListener('click',()=>{if(curatedById.has(currentId))return;manualScoreStart=Math.min(currentStudy.duration-.001,scoreState.windowEnd);$('score-follow').checked=false;renderScoreAt(transport.position,{force:true});});
 $('score-follow').addEventListener('change',()=>{if(curatedById.has(currentId)){renderScoreAt(transport.position);return;}manualScoreStart=$('score-follow').checked?null:scoreState.windowStart;renderScoreAt(transport.position,{force:true});});
@@ -157,9 +167,17 @@ $('tuning').addEventListener('change',()=>transport.setTuning($('tuning').value)
 $('loop-a').addEventListener('click',()=>{loopA=transport.position;$('loop-state').textContent=`A ${formatTime(loopA)}. Choose B.`;});
 $('loop-b').addEventListener('click',()=>{try{transport.setLoop(loopA??0,transport.position);$('loop-state').textContent=`Loop ${formatTime(transport.loop.start)}–${formatTime(transport.loop.end)}`;renderRoll();}catch(error){$('loop-state').textContent=error.message;}});
 $('loop-clear').addEventListener('click',()=>{transport.clearLoop();loopA=null;$('loop-state').textContent='Loop off';renderRoll();});
-$('menu-toggle').addEventListener('click',()=>{const open=$('menu-toggle').getAttribute('aria-expanded')!=='true';$('menu-toggle').setAttribute('aria-expanded',String(open));$('main-nav').classList.toggle('open',open);});
-$('main-nav').addEventListener('click',()=>{$('menu-toggle').setAttribute('aria-expanded','false');$('main-nav').classList.remove('open');});
-document.addEventListener('keydown',event=>{if(event.target.closest('input,select,textarea,button,a,summary,[contenteditable],[data-seek]'))return;if(event.key===' '){event.preventDefault();$('play').click();}else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();transport.seek(transport.position+(event.key==='ArrowLeft'?-5:5)).catch(reportAudio);}else if(event.key==='Home'){event.preventDefault();transport.seek(0).catch(reportAudio);}else if(/^[1-9]$/.test(event.key)){const i=Number(event.key)-1;if(i<transport.enabled.length){transport.setVoice(i,!transport.enabled[i]);syncVoiceButtons();renderRoll();}}});
+function setMenuOpen(open){$('menu-toggle').setAttribute('aria-expanded',String(open));$('main-nav').classList.toggle('open',open);if(open)$('main-nav').querySelector('a')?.focus({preventScroll:true});}
+$('menu-toggle').addEventListener('click',()=>{const open=$('menu-toggle').getAttribute('aria-expanded')!=='true';setMenuOpen(open);if(!open)$('menu-toggle').focus({preventScroll:true});});
+$('main-nav').addEventListener('click',()=>setMenuOpen(false));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&$('menu-toggle').getAttribute('aria-expanded')==='true'&&!$('map-dialog').open){event.preventDefault();setMenuOpen(false);$('menu-toggle').focus({preventScroll:true});return;}
+ if(event.target.closest('input,select,textarea,button,a,summary,[contenteditable],[data-seek]'))return;
+ if(event.key===' '){event.preventDefault();$('play').click();}
+ else if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();transport.seek(transport.position+(event.key==='ArrowLeft'?-5:5)).catch(reportAudio);}
+ else if(event.key==='Home'){event.preventDefault();transport.seek(0).catch(reportAudio);}
+ else if(/^[1-9]$/.test(event.key)){const i=Number(event.key)-1;if(i<transport.enabled.length){transport.setVoice(i,!transport.enabled[i]);syncVoiceButtons();renderRoll();}}
+});
 window.addEventListener('pagehide',()=>{studyAbort?.abort();authoredScore?.dispose();transport.dispose();});
 $('education').innerHTML=DATA.education.sections.map(section=>`<section class="education-section"><h3>${esc(section.title)}</h3><dl>${section.items.map(item=>`<div><dt>${esc(item.term)}</dt><dd>${esc(item.text)}</dd></div>`).join('')}</dl></section>`).join('');
 const initialMovement=new URLSearchParams(location.search).get('movement');

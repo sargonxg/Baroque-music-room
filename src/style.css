@@ -28,3 +28,5 @@ button,a{transition:color .12s ease,background-color .12s ease}button:hover{filt
 #markers .map-marker:focus-visible{outline:none}#markers .map-marker:focus-visible .outer{stroke:#a55339;stroke-width:2.8}
 @media(max-width:600px){.score.authored-score{height:450px;max-height:65vh;padding:5px}.authored-engraving{min-width:520px}.study-header{gap:18px}.score-controls{gap:12px}.source-row a{min-height:44px}}
 @media(forced-colors:active){.authored-note.authored-playing{outline:2px solid Highlight;filter:none}.score.authored-score{background:Canvas}}
+
+.directory-empty{grid-column:1/-1;padding:18px 4px 10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.directory-empty p{margin:0;font-size:12px;line-height:1.7;color:var(--muted)}.directory-empty .text-button{min-height:36px}.status.is-error{color:#8a2f1f;font-weight:600}.score[data-state=error]{border-color:#c48a7a;background:#fff8f5}.score[data-state=error] .score-context{max-width:420px;margin:24px auto;text-align:left}.score[data-state=error] code{font-size:11px}
