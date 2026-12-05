@@ -1,5 +1,7 @@
 # Baroque · A listening atlas
 
+[Why this repo](docs/ADVANTAGE.md)
+
 [![CI](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml/badge.svg)](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml)
 
 A quiet listening desk for Baroque keyboard study: explore **102 composers** on a
