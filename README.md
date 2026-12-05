@@ -1,5 +1,7 @@
 # Baroque · A listening atlas
 
+
+**Verify in ~10 minutes:** [docs/GOLDEN_PATH.md](docs/GOLDEN_PATH.md)
 [Why this repo](docs/ADVANTAGE.md)
 
 [![CI](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml/badge.svg)](https://github.com/sargonxg/Baroque-music-room/actions/workflows/validate.yml)
