@@ -33,12 +33,13 @@ Open http://127.0.0.1:8000.
 | `npm test` | Curated hashes, catalog/audio/notation checks, then CSP build tests |
 | `npm run build` | Writes a static site into `dist/` |
 | `npm run dev` | Rebuilds and serves `dist/` on http://127.0.0.1:8000 |
-| `npm run preview` | Serves an existing `dist/` on the same port |
+| `npm run preview` | Builds and serves `dist/` on http://127.0.0.1:8771 (`./scripts/preview.sh`) |
 | `npm run smoke` | Builds and asserts `dist/` plus key UI strings |
 
 A five-minute walkthrough with the same commands lives in [docs/TOUR.md](docs/TOUR.md).
-Normal builds and playback are offline; external edition and recording links need
-the internet. Serve over HTTP for separately loaded scores.
+Static publish steps: [docs/HOSTING.md](docs/HOSTING.md). Normal builds and playback
+are offline; external edition and recording links need the internet. Serve over
+HTTP for separately loaded scores.
 
 ## Try a listening study
 
@@ -91,10 +92,12 @@ npm ci
 npm run build
 ```
 
-Upload only `dist/`. The included Workers Static Assets configuration disables
-workers.dev and version previews until you configure your own route. Whole-host
-Cloudflare Access is separate from the app's security headers. Nothing here
-provisions a database, activates a paid service or establishes a spending cap.
+Upload only `dist/`. Step-by-step for GitHub Pages or any static host:
+[docs/HOSTING.md](docs/HOSTING.md). The included Workers Static Assets
+configuration disables workers.dev and version previews until you configure your
+own route. Whole-host Cloudflare Access is separate from the app's security
+headers. Nothing here provisions a database, activates a paid service or
+establishes a spending cap.
 
 **Owner note:** package and GitHub About currently point at this README
 (`…/Baroque-music-room#readme`), not a separate live demo. A public demo URL

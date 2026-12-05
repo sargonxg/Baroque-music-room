@@ -20,17 +20,33 @@ npm run dev
 
 Open http://127.0.0.1:8000. `npm run dev` rebuilds `dist/` first, then serves it on loopback only.
 
-Preview an already-built tree without rebuilding first (after `npm run build`):
+For an audit-friendly preview on an uncommon port (builds, then serves `dist/`):
 
 ```sh
-npm run preview
+./scripts/preview.sh
+# or: npm run preview
 ```
+
+Open the printed URL — default **http://127.0.0.1:8771**. Same tree you would
+publish; see [HOSTING.md](HOSTING.md).
 
 Optional smoke assertion (build + key strings in `dist/`):
 
 ```sh
 npm run smoke
 ```
+
+## Two-minute auditor pass
+
+With the preview URL open:
+
+1. Confirm the atlas title and “Listen across Baroque Europe” land without a
+   blank first paint; skip-link reaches the map.
+2. Search **Bach** or click Leipzig; a composer panel opens with local studies.
+3. Choose a curated selection under **Listen with the score**, press **Listen**,
+   mute/solo a coloured voice, click a note to seek.
+4. Glance at empty search / idle status — copy stays explicit.
+5. Optionally open `dist/_headers` in the repo: CSP present, no `unsafe-inline`.
 
 ## Five-minute listening path
 
@@ -48,3 +64,4 @@ npm run build
 ```
 
 Host only the contents of `dist/`. No account, API key or database is required.
+Details: [HOSTING.md](HOSTING.md).
