@@ -43,6 +43,10 @@ Static publish steps: [docs/HOSTING.md](docs/HOSTING.md). Normal builds and play
 are offline; external edition and recording links need the internet. Serve over
 HTTP for separately loaded scores.
 
+## Code navigation for agents
+
+Run `python scripts/refresh_graph.py` (or `python3`) with Python 3.11.5–3.14 and uv installed. The pinned Graphify runner indexes first-party runtime code and writes a local graph to a temporary folder outside the checkout. See [AGENTS.md](AGENTS.md) for when to refresh and how to use it.
+
 ## Try a listening study
 
 Choose a composer on the map or in the directory. Filter by origin, musical
