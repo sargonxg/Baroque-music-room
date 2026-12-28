@@ -1,5 +1,7 @@
 # Baroque · A listening atlas
 
+[Explore the Baroque atlas](https://sargonxg.github.io/Baroque-music-room/)
+
 
 **Verify in ~10 minutes:** [docs/GOLDEN_PATH.md](docs/GOLDEN_PATH.md)
 [Why this repo](docs/ADVANTAGE.md)
@@ -101,9 +103,7 @@ own route. Whole-host Cloudflare Access is separate from the app's security
 headers. Nothing here provisions a database, activates a paid service or
 establishes a spending cap.
 
-**Owner note:** package and GitHub About currently point at this README
-(`…/Baroque-music-room#readme`), not a separate live demo. A public demo URL
-must be set in GitHub **About → Website**; that field cannot be changed via git.
+The [published GitHub Pages site](https://sargonxg.github.io/Baroque-music-room/) uses this repository’s static build.
 
 ## Rights and checks
 
